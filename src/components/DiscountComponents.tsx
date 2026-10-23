@@ -6,16 +6,23 @@ const AFFILIATE_LINK = "http://app.ac/9bMm1Dl83";
 interface CopyCodeButtonProps {
   code: string;
   label?: string;
+  href?: string;
 }
 
-export const CopyCodeButton = ({ code, label }: CopyCodeButtonProps) => {
+export const CopyCodeButton = ({ code, label, href }: CopyCodeButtonProps) => {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = useCallback(() => {
-    navigator.clipboard.writeText(code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  }, [code]);
+    window.open(href || AFFILIATE_LINK, "_blank", "noopener,noreferrer");
+    try {
+      navigator.clipboard?.writeText(code).then(() => {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      }).catch(() => setCopied(false));
+    } catch {
+      setCopied(false);
+    }
+  }, [code, href]);
 
   return (
     <button onClick={handleCopy} className="copy-button" aria-label={`${code} 할인코드 복사`}>
@@ -64,7 +71,7 @@ export const DiscountCard = ({ title, code, discount, target, badge, note, href 
     <p className="text-sm text-muted-foreground mb-3">{target}</p>
     {note && <p className="text-xs text-muted-foreground mb-3">{note}</p>}
     <div className="flex flex-wrap gap-2">
-      {code && <CopyCodeButton code={code} />}
+      {code && <CopyCodeButton code={code} href={href} />}
       <CtaButton text="바로 적용" className="text-sm px-4 py-2" href={href} />
     </div>
   </div>
